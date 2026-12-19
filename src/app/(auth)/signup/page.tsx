@@ -5,11 +5,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { signIn, signUp } from "@/app/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function SignupPage() {
   // Password Show / Hide State
   const [isVisible, setIsVisible] = useState(false);
   const [isConfirmVisible, setIsConfirmVisible] = useState(false);
+  const router = useRouter();
 
   // Signup Form Data State
   const [name, setName] = useState("");
@@ -18,7 +21,7 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   // Signup Button Click Function
-  const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignup = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Password Match Validation
@@ -40,10 +43,25 @@ export default function SignupPage() {
 
     // Signup Toast
     toast.success("সাইন আপ বাটনে ক্লিক করা হয়েছে!");
+    const { data: resData, error } = await signUp.email({
+      email: email, // user email address
+      password: password, // user password -> min 8 characters by default
+      name: name, // user display name
+
+    },);
+    console.log(resData, error)
+    if (resData?.user.name) {
+      toast.success('Account Created succsfully, Login to Continue ')
+      router.push("/signin")
+    }
   };
 
   // Google Button Click Function
-  const handleGoogleSignup = () => {
+  const handleGoogleSignup = async () => {
+    const data = await signIn.social({
+      provider: "google",
+    });
+    console.log(data)
     toast.info("Google দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
     console.log("Google Sign Up Button Clicked");
   };
@@ -82,7 +100,7 @@ export default function SignupPage() {
 
             <input
               type="text"
-              placeholder="যেমন: রহিম উদ্দিন"
+              placeholder="@example:MD.Foysal"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full h-7.5 rounded-md border border-[#E1E9E1] bg-transparent px-2.5 text-xs outline-none"

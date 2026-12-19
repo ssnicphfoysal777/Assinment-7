@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
+import { signIn } from "@/app/lib/auth-client";
 
 export default function SigninPage() {
   // Password Show / Hide State
@@ -15,32 +16,51 @@ export default function SigninPage() {
   const [password, setPassword] = useState("");
 
   // Sign In Button Click Function
-  const handleSignin = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignin = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const { data:resData, error } = await signIn.email({
+      email: email, // required, The email address of the user.
+      password: password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
+      callbackURL:"/", // An optional URL to redirect to after the user signs in. (optional)
+    });
 
+    if(error){
+      toast.error(error.message as string)
+    }
+
+    console.log(resData);
     // Sign In Form Data
     const signinData = {
       email,
       password,
     };
 
-    // Console Log: Sign In Data
-    console.log("Sign In Form Data:", signinData);
+
 
     // Sign In Toast
     toast.success("সাইন ইন বাটনে ক্লিক করা হয়েছে!");
   };
 
   // Google Button Click Function
-  const handleGoogleSignin = () => {
-    toast.info("Google দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
-    console.log("Google Sign In Button Clicked");
-  };
+  // const handleGoogleSignin = () => {
+  //   toast.info("Google দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
+  //   console.log("Google Sign In Button Clicked");
+  // };
 
   // GitHub Button Click Function
   const handleGithubSignin = () => {
     toast.info("GitHub দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
     console.log("GitHub Sign In Button Clicked");
+  };
+
+    // Google Button Click Function
+  const handleGoogleSignin = async () => {
+    const data = await signIn.social({
+      provider: "google",
+    });
+    console.log(data)
+    toast.info("Google দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
+    console.log("Google Sign Up Button Clicked");
   };
 
   return (
@@ -146,7 +166,8 @@ export default function SigninPage() {
             {/* GitHub Sign In Button */}
             <button
               type="button"
-              onClick={handleGithubSignin}
+              
+              onClick={handleGoogleSignin}
               className="h-7.75 flex items-center justify-center gap-1.5 rounded-md border border-[#E1E9E1] text-[10px] font-medium text-gray-700"
             >
               <span className="text-sm font-bold">
