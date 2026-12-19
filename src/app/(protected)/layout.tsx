@@ -16,7 +16,7 @@ export default async function ProtectedLayout({
   });
 
   if (!session) {
-    redirect("/signin");
+    redirect("/signin?required=1");
   }
 
   return <>{children}</>;

@@ -17,6 +17,9 @@ type Product = {
   };
 };
 
+const bnNumber = (value: number) =>
+  new Intl.NumberFormat("bn-BD").format(value);
+
 function getProducts(data: any): Product[] {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.data)) return data.data;
@@ -52,7 +55,7 @@ function ProductCard({ product }: { product: Product }) {
         <div>
           <p className="text-[11px] text-gray-500">আজকের দাম</p>
           <p className="mt-1 text-lg font-bold text-[#26332B]">
-            ৳{product.today}
+            ৳{bnNumber(product.today)}
             <span className="ml-1 text-[10px] font-normal text-gray-500">
               /{product.unit}
             </span>
@@ -69,13 +72,13 @@ function ProductCard({ product }: { product: Product }) {
           }`}
         >
           {direction === "up" ? "▲" : direction === "down" ? "▼" : "—"}{" "}
-          {percentage}%
+          {bnNumber(percentage)}%
         </div>
       </div>
 
       <div className="mt-3 border-t border-dashed border-gray-200 pt-2">
         <p className="text-[10px] text-gray-500">
-          গতকালের দাম: ৳{product.yesterday}
+          গতকালের দাম: ৳{bnNumber(product.yesterday)}
         </p>
       </div>
     </Link>
@@ -104,7 +107,7 @@ function ProductSection({
         </div>
 
         <span className="shrink-0 rounded-full bg-[#E8F5EC] px-3 py-1 text-xs font-semibold text-[#008C45]">
-          {products.length} টি পণ্য
+          {bnNumber(products.length)} টি পণ্য
         </span>
       </div>
 

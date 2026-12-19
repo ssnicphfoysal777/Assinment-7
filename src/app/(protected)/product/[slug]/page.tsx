@@ -1,5 +1,13 @@
 
 import { notFound } from "next/navigation";
+import { Noto_Sans_Bengali } from "next/font/google";
+
+// বাংলা ফন্ট
+const notoBengali = Noto_Sans_Bengali({
+    subsets: ["bengali"],
+    weight: ["400", "500", "600", "700"],
+    display: "swap",
+});
 
 // Product Type
 type Market = {
@@ -35,6 +43,10 @@ type PageProps = {
     }>;
 };
 
+// বাংলা সংখ্যা Formatter
+const bnNumber = (value: number) =>
+    new Intl.NumberFormat("bn-BD").format(value);
+
 // API Response থেকে Product বের করা
 function getProduct(data: any): Product | null {
     if (Array.isArray(data)) {
@@ -59,7 +71,6 @@ export default async function ProductDetailsPage({
     let product: Product | null = null;
 
     try {
-        // All Products API
         const productsRes = await fetch(
             "https://openapi.programming-hero.com/api/bazardor/products",
             { cache: "no-store" }
@@ -77,7 +88,6 @@ export default async function ProductDetailsPage({
                 ? productsData.data
                 : [];
 
-        // Slug অনুযায়ী Product খোঁজা
         const selectedProduct = products.find(
             (item) => item.slug === slug
         );
@@ -86,7 +96,6 @@ export default async function ProductDetailsPage({
             notFound();
         }
 
-        // Single Product API
         const detailsRes = await fetch(
             `https://openapi.programming-hero.com/api/bazardor/products/${selectedProduct.id}`,
             { cache: "no-store" }
@@ -98,7 +107,6 @@ export default async function ProductDetailsPage({
 
         const detailsData = await detailsRes.json();
 
-        // Product Details
         product = getProduct(detailsData);
 
     } catch (error) {
@@ -110,24 +118,19 @@ export default async function ProductDetailsPage({
         notFound();
     }
 
-    // Market Data
     const marketPrices: Market[] = product.markets ?? [];
 
-    // সর্বনিম্ন দাম
     const minPrice = marketPrices.length
         ? Math.min(...marketPrices.map((market) => market.min))
         : null;
 
-    // সর্বোচ্চ দাম
     const maxPrice = marketPrices.length
         ? Math.max(...marketPrices.map((market) => market.max))
         : null;
 
-    // প্রতিটি বাজারের Min ও Max-এর মধ্যবর্তী দাম
     const getMarketAverage = (market: Market) =>
         (market.min + market.max) / 2;
 
-    // সব বাজারের গড় দাম
     const avgPrice = marketPrices.length
         ? Math.round(
             marketPrices.reduce(
@@ -143,11 +146,10 @@ export default async function ProductDetailsPage({
             <div className="mx-auto w-full max-w-212.5">
 
                 {/* Product Summary Card */}
-                <section className="rounded-xl border border-gray-100 bg-white p-3 sm:p-4">
+                <section className={`${notoBengali.className} rounded-xl border border-gray-100 bg-white p-3 sm:p-4`}>
 
                     <div className="flex items-center justify-between gap-3">
 
-                        {/* Product Information */}
                         <div className="flex min-w-0 items-center gap-3">
 
                             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#F0F5F0] text-2xl">
@@ -175,15 +177,15 @@ export default async function ProductDetailsPage({
                                 আজকের দাম
                             </p>
 
-                            <h2 className="text-xl font-bold text-[#008C45]">
-                                ৳{product.today}
+                            <h2 className="text-xl font-bold text-[#008C45] tabular-nums">
+                                ৳{bnNumber(product.today)}
                             </h2>
 
                             <p className="text-[10px] text-gray-500">
                                 / {product.unit}
                             </p>
 
-                            <p className={`text-[10px] font-medium ${
+                            <p className={`text-[10px] font-medium tabular-nums ${
                                 product.change?.dir === "up"
                                     ? "text-red-500"
                                     : product.change?.dir === "down"
@@ -195,7 +197,7 @@ export default async function ProductDetailsPage({
                                     : product.change?.dir === "down"
                                         ? "↓"
                                         : "—"}{" "}
-                                {Math.abs(product.change?.pct ?? 0)}%
+                                {bnNumber(Math.abs(product.change?.pct ?? 0))}%
                             </p>
 
                         </div>
@@ -205,9 +207,8 @@ export default async function ProductDetailsPage({
                 </section>
 
                 {/* Price Summary & Market Table */}
-                <section className="mt-3 rounded-xl border border-gray-100 bg-white p-3 sm:p-4">
+                <section className={`${notoBengali.className} mt-3 rounded-xl border border-gray-100 bg-white p-3 sm:p-4`}>
 
-                    {/* Price Summary */}
                     <h2 className="mb-3 text-xs font-semibold text-gray-800">
                         দামের সারসংক্ষেপ
                     </h2>
@@ -221,8 +222,8 @@ export default async function ProductDetailsPage({
                                 সর্বনিম্ন দাম
                             </p>
 
-                            <p className="mt-1 text-sm font-bold text-[#008C45]">
-                                {minPrice !== null ? `৳${minPrice}` : "—"}
+                            <p className="mt-1 text-sm font-bold text-[#008C45] tabular-nums">
+                                {minPrice !== null ? `৳${bnNumber(minPrice)}` : "—"}
                             </p>
 
                             <p className="text-[9px] text-gray-500">
@@ -238,8 +239,8 @@ export default async function ProductDetailsPage({
                                 সর্বোচ্চ দাম
                             </p>
 
-                            <p className="mt-1 text-sm font-bold text-red-500">
-                                {maxPrice !== null ? `৳${maxPrice}` : "—"}
+                            <p className="mt-1 text-sm font-bold text-red-500 tabular-nums">
+                                {maxPrice !== null ? `৳${bnNumber(maxPrice)}` : "—"}
                             </p>
 
                             <p className="text-[9px] text-gray-500">
@@ -255,8 +256,8 @@ export default async function ProductDetailsPage({
                                 গড় দাম
                             </p>
 
-                            <p className="mt-1 text-sm font-bold text-[#008C45]">
-                                {avgPrice !== null ? `৳${avgPrice}` : "—"}
+                            <p className="mt-1 text-sm font-bold text-[#008C45] tabular-nums">
+                                {avgPrice !== null ? `৳${bnNumber(avgPrice)}` : "—"}
                             </p>
 
                             <p className="text-[9px] text-gray-500">
@@ -276,7 +277,6 @@ export default async function ProductDetailsPage({
 
                         <table className="w-full border-collapse text-[10px]">
 
-                            {/* Table Header */}
                             <thead>
                                 <tr className="bg-[#F0F5F0] text-gray-600">
 
@@ -303,7 +303,6 @@ export default async function ProductDetailsPage({
                                 </tr>
                             </thead>
 
-                            {/* Table Body */}
                             <tbody>
 
                                 {marketPrices.length > 0 ? (
@@ -326,16 +325,16 @@ export default async function ProductDetailsPage({
                                                 {market.division}
                                             </td>
 
-                                            <td className="whitespace-nowrap p-2 text-right text-gray-800">
-                                                ৳{market.min}
+                                            <td className="whitespace-nowrap p-2 text-right text-gray-800 tabular-nums">
+                                                ৳{bnNumber(market.min)}
                                             </td>
 
-                                            <td className="whitespace-nowrap p-2 text-right text-gray-800">
-                                                ৳{market.max}
+                                            <td className="whitespace-nowrap p-2 text-right text-gray-800 tabular-nums">
+                                                ৳{bnNumber(market.max)}
                                             </td>
 
-                                            <td className="whitespace-nowrap p-2 text-right text-gray-800">
-                                                ৳{Math.round(getMarketAverage(market))}
+                                            <td className="whitespace-nowrap p-2 text-right text-gray-800 tabular-nums">
+                                                ৳{bnNumber(Math.round(getMarketAverage(market)))}
                                             </td>
 
                                         </tr>

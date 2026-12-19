@@ -1,14 +1,14 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "@/app/lib/auth-client";
 import { Store, ChevronDown, LogOut, UserRound } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 export default function Header() {
   const router = useRouter();
+  const pathname = usePathname();
 
   // Dropdown State
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -49,7 +49,7 @@ export default function Header() {
 
         {/* Logo & Website Name */}
         <div className="flex items-center gap-2.5">
-          <Link href="/">
+          <Link href={data?.user ? "/" : "/signin"}>
             <div className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-[#008C45] text-white">
               <Store size={19} strokeWidth={1.8} />
             </div>
@@ -67,7 +67,38 @@ export default function Header() {
           </div>
         </div>
 
-        {/* User Profile & Dropdown */}
+        {/* Logged Out: Sign In & Sign Up */}
+        {!isPending && !data?.user && (
+          <div className="flex items-center gap-2">
+
+            {/* Sign In */}
+            <Link
+              href="/signin"
+              className={`rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors ${
+                pathname === "/signin"
+                  ? "bg-white text-gray-800"
+                  : "bg-[#008C45] text-white"
+              }`}
+            >
+              Sign In
+            </Link>
+
+            {/* Sign Up */}
+            <Link
+              href="/signup"
+              className={`rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors ${
+                pathname === "/signup"
+                  ? "bg-white text-gray-800"
+                  : "bg-[#008C45] text-white"
+              }`}
+            >
+              Sign Up
+            </Link>
+
+          </div>
+        )}
+
+        {/* Logged In: User Profile & Dropdown */}
         {!isPending && data?.user && (
           <div className="relative flex items-center gap-1.5">
 
