@@ -27,6 +27,7 @@ function getProducts(data: any): Product[] {
   return [];
 }
 
+// Product Card
 function ProductCard({ product }: { product: Product }) {
   const direction = product.change?.dir ?? "flat";
   const percentage = Math.abs(product.change?.pct ?? 0);
@@ -45,17 +46,22 @@ function ProductCard({ product }: { product: Product }) {
           <h3 className="truncate text-sm font-semibold text-[#26332B] group-hover:text-[#008C45]">
             {product.nameBn}
           </h3>
+
           <p className="mt-0.5 text-[11px] text-gray-500">
-            {product.categoryNameBn} · প্রতি {product.unit}
+            প্রতি {product.unit}
           </p>
         </div>
       </div>
 
       <div className="mt-3 flex items-end justify-between gap-2">
         <div>
-          <p className="text-[11px] text-gray-500">আজকের দাম</p>
+          <p className="text-[11px] text-gray-500">
+            আজকের দাম
+          </p>
+
           <p className="mt-1 text-lg font-bold text-[#26332B]">
             ৳{bnNumber(product.today)}
+
             <span className="ml-1 text-[10px] font-normal text-gray-500">
               /{product.unit}
             </span>
@@ -75,40 +81,48 @@ function ProductCard({ product }: { product: Product }) {
           {bnNumber(percentage)}%
         </div>
       </div>
-
-      <div className="mt-3 border-t border-dashed border-gray-200 pt-2">
-        <p className="text-[10px] text-gray-500">
-          গতকালের দাম: ৳{bnNumber(product.yesterday)}
-        </p>
-      </div>
     </Link>
   );
 }
 
+// Product Section
 function ProductSection({
   title,
-  description,
   products,
+  direction,
+  showTotal = false,
 }: {
   title: string;
-  description: string;
   products: Product[];
+  direction?: "up" | "down";
+  showTotal?: boolean;
 }) {
   if (products.length === 0) return null;
 
   return (
     <section className="mt-7">
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-[#26332B] sm:text-xl">
-            {title}
-          </h2>
-          <p className="mt-1 text-xs text-gray-500">{description}</p>
-        </div>
+      <div className="mb-4">
+        <h2 className="text-lg font-bold text-[#26332B] sm:text-xl">
+          {direction && (
+            <span
+              className={
+                direction === "up"
+                  ? "mr-1 text-red-500"
+                  : "mr-1 text-green-600"
+              }
+            >
+              {direction === "up" ? "▲" : "▼"}
+            </span>
+          )}
 
-        <span className="shrink-0 rounded-full bg-[#E8F5EC] px-3 py-1 text-xs font-semibold text-[#008C45]">
-          {bnNumber(products.length)} টি পণ্য
-        </span>
+          {title}
+        </h2>
+
+        {showTotal && (
+          <p className="mt-2 text-xs text-gray-500">
+            মোট {bnNumber(products.length)} টি পণ্য পাওয়া যাচ্ছে
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -120,6 +134,7 @@ function ProductSection({
   );
 }
 
+// Market Overview
 export default async function MarketOverview({
   onlyAllProducts = false,
 }: {
@@ -143,45 +158,63 @@ export default async function MarketOverview({
     console.error("Market Overview Error:", error);
   }
 
-  const increasingProducts = products.filter(
-    (product) => product.change?.dir === "up"
-  );
+  // আজ দাম বেড়েছে: PCT অনুযায়ী প্রথম ৬টি
+  const increasingProducts = products
+    .filter((product) => product.change?.dir === "up")
+    .sort(
+      (a, b) =>
+        Math.abs(b.change?.pct ?? 0) -
+        Math.abs(a.change?.pct ?? 0)
+    )
+    .slice(0, 6);
 
-  const decreasingProducts = products.filter(
-    (product) => product.change?.dir === "down"
-  );
+  // আজ দাম কমেছে: PCT অনুযায়ী প্রথম ৬টি
+  const decreasingProducts = products
+    .filter((product) => product.change?.dir === "down")
+    .sort(
+      (a, b) =>
+        Math.abs(b.change?.pct ?? 0) -
+        Math.abs(a.change?.pct ?? 0)
+    )
+    .slice(0, 6);
 
   return (
     <section className="w-full bg-[#F0F5F0] px-4 pb-10 pt-2 sm:pb-12">
       <div className="mx-auto w-full max-w-212.5">
+
         {!onlyAllProducts && (
           <>
+            {/* আজ দাম বেড়েছে */}
             <ProductSection
-              title="📈 দাম বাড়ছে"
-              description="যেসব পণ্যের দাম আগের তুলনায় বেড়েছে"
+              title="আজ দাম বেড়েছে"
+              direction="up"
               products={increasingProducts}
             />
 
+            {/* আজ দাম কমেছে */}
             <ProductSection
-              title="📉 দাম কমছে"
-              description="যেসব পণ্যের দাম আগের তুলনায় কমেছে"
+              title="আজ দাম কমেছে"
+              direction="down"
               products={decreasingProducts}
             />
           </>
         )}
 
+        {/* সব পণ্য */}
         <ProductSection
-          title="🛒 সকল পণ্যের দাম"
-          description="বাজারের সব পণ্যের সর্বশেষ দাম এক জায়গায়"
+          title="সব পণ্য"
           products={products}
+          showTotal={true}
         />
 
         {products.length === 0 && (
           <div className="mt-8 rounded-xl border border-[#E6ECE6] bg-white p-8 text-center">
             <p className="text-3xl">🛒</p>
+
             <h2 className="mt-3 font-semibold text-[#26332B]">
               পণ্যের তথ্য পাওয়া যায়নি
             </h2>
+
             <p className="mt-2 text-sm text-gray-500">
               অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।
             </p>

@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useSession, signOut } from "@/app/lib/auth-client";
-import { Store, ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 
 export default function Header() {
@@ -49,9 +50,13 @@ export default function Header() {
 
         {/* Logo & Website Name */}
         <div className="flex items-center gap-2.5">
-          <Link href={data?.user ? "/" : "/signin"}>
-            <div className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-[#008C45] text-white">
-              <Store size={19} strokeWidth={1.8} />
+          <Link href="/">
+            <div className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-[#008C45]">
+              <img
+                src="/images/shopping-cart.svg"
+                alt="Shopping Cart Logo"
+                className="h-7 w-7 object-contain"
+              />
             </div>
           </Link>
 
@@ -76,8 +81,8 @@ export default function Header() {
               href="/signin"
               className={`rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors ${
                 pathname === "/signin"
-                  ? "bg-white text-gray-800"
-                  : "bg-[#008C45] text-white"
+                  ? "bg-[#008C45] text-white"
+                  : "bg-white text-gray-800"
               }`}
             >
               Sign In
@@ -88,8 +93,8 @@ export default function Header() {
               href="/signup"
               className={`rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors ${
                 pathname === "/signup"
-                  ? "bg-white text-gray-800"
-                  : "bg-[#008C45] text-white"
+                  ? "bg-[#008C45] text-white"
+                  : "bg-white text-gray-800"
               }`}
             >
               Sign Up

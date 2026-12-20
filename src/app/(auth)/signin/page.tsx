@@ -195,7 +195,7 @@ export default function SigninPage() {
 
       {/* Footer Section */}
       <Link
-        href="/signin"
+        href="/"
         className="text-xs text-gray-400 mt-5"
       >
         ← হোম পেজে ফিরে যান
