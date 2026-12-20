@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import CategoryProductList from "@/components/CategoryProductList";
 
 // Category Page
 // API থেকে নির্দিষ্ট ক্যাটাগরির প্রোডাক্ট নিয়ে আসবে
@@ -102,80 +103,9 @@ export default async function CategoryPage({
                 </div>
             </div>
 
-            {/* Product Count */}
-            <p className="mb-3 text-xs text-gray-500">
-                মোট {products.length} টি পণ্য পাওয়া গেছে
-            </p>
+            {/* Product List & Filter */}
+            <CategoryProductList products={products} />
 
-            {/* Product List */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-
-                {products.map((product) => (
-                    <Link
-                        key={product.id}
-                        href={`/product/${product.slug}`}
-                        className="block rounded-lg border border-gray-200 bg-white p-2 transition-colors hover:border-[#008C45]"
-                    >
-
-                        {/* Product Name & Small Icon */}
-                        <div className="flex items-center gap-2">
-
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F0F5F0] text-base">
-                                {product.image || product.categoryIcon || "🛒"}
-                            </div>
-
-                            <div className="min-w-0">
-                                <h2 className="truncate text-sm font-semibold text-gray-800">
-                                    {product.nameBn}
-                                </h2>
-
-                                <p className="text-[10px] text-gray-500">
-                                    প্রতি {product.unit}
-                                </p>
-                            </div>
-
-                        </div>
-
-                        {/* Product Price & Price Change */}
-                        <div className="mt-2 flex items-end justify-between">
-
-                            <div>
-                                <p className="text-[10px] text-gray-500">
-                                    আজকের দাম
-                                </p>
-
-                                <p className="text-sm font-bold text-gray-800">
-                                    ৳{product.today}{" "}
-                                    <span className="text-[10px] font-normal text-gray-500">
-                                        / {product.unit}
-                                    </span>
-                                </p>
-                            </div>
-
-                            {/* Price Change */}
-                            <span
-                                className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium ${
-                                    product.change?.dir === "up"
-                                        ? "bg-red-50 text-red-500"
-                                        : product.change?.dir === "down"
-                                            ? "bg-green-50 text-green-600"
-                                            : "bg-gray-50 text-gray-500"
-                                }`}
-                            >
-                                {product.change?.dir === "up"
-                                    ? "▲"
-                                    : product.change?.dir === "down"
-                                        ? "▼"
-                                        : "—"}{" "}
-                                {Math.abs(product.change?.pct ?? 0)}%
-                            </span>
-
-                        </div>
-
-                    </Link>
-                ))}
-
-            </div>
         </main>
     );
 }
