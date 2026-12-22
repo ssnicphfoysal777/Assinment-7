@@ -145,7 +145,7 @@ export default async function MarketOverview({
   try {
     const response = await fetch(
       "https://openapi.programming-hero.com/api/bazardor/products",
-      { cache: "no-store" }
+      { next: { revalidate: 60 } }
     );
 
     if (!response.ok) {
