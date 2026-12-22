@@ -30,8 +30,10 @@ export default function SigninPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Sign In Button Click Function
-  const handleSignin = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+  // Email Sign In Function
+  const handleSignin = async (
+    e: React.SyntheticEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     const { data: resData, error } = await signIn.email({
@@ -46,25 +48,42 @@ export default function SigninPage() {
     }
 
     console.log(resData);
-
-    toast.success("সাইন ইন বাটনে ক্লিক করা হয়েছে!");
+    toast.success("সাইন ইন সফল হয়েছে!");
   };
 
-  // GitHub Button Click Function
-  const handleGithubSignin = () => {
-    toast.info("GitHub দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
-    console.log("GitHub Sign In Button Clicked");
+  // GitHub Sign In Function
+  const handleGithubSignin = async () => {
+    try {
+      const { data, error } = await signIn.social({
+        provider: "github",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      console.log(data);
+    } catch (error) {
+      console.error("GitHub Sign In Error:", error);
+      toast.error("GitHub দিয়ে সাইন ইন করা যায়নি!");
+    }
   };
 
-  // Google Button Click Function
+  // Google Sign In Function
   const handleGoogleSignin = async () => {
-    const data = await signIn.social({
+    const { data, error } = await signIn.social({
       provider: "google",
+      callbackURL: "/",
     });
 
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+
     console.log(data);
-    toast.info("Google দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
-    console.log("Google Sign Up Button Clicked");
   };
 
   return (
@@ -102,7 +121,7 @@ export default function SigninPage() {
             />
           </div>
 
-          {/* Password Input with Show / Hide */}
+          {/* Password Input */}
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1.5">
               পাসওয়ার্ড
@@ -164,10 +183,11 @@ export default function SigninPage() {
               <span className="text-sm font-bold text-blue-500">
                 G
               </span>
+
               Google দিয়ে চালিয়ে যান
             </button>
 
-            {/* GitHub Button */}
+            {/* GitHub Sign In Button */}
             <button
               type="button"
               onClick={handleGithubSignin}
@@ -176,13 +196,16 @@ export default function SigninPage() {
               <span className="text-sm font-bold">
                 ◉
               </span>
+
               GitHub দিয়ে চালিয়ে যান
             </button>
+
           </div>
 
           {/* Sign Up Page Link */}
           <p className="text-center text-xs text-gray-600 pt-1">
             অ্যাকাউন্ট নেই?{" "}
+
             <Link
               href="/signup"
               className="text-[#078A43] font-medium"
@@ -190,6 +213,7 @@ export default function SigninPage() {
               সাইন আপ করুন
             </Link>
           </p>
+
         </form>
       </div>
 
@@ -200,6 +224,7 @@ export default function SigninPage() {
       >
         ← হোম পেজে ফিরে যান
       </Link>
+
     </div>
   );
 }

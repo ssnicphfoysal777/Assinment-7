@@ -21,7 +21,9 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   // Signup Button Click Function
-  const handleSignup = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+  const handleSignup = async (
+    e: React.SyntheticEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     // Password Match Validation
@@ -30,46 +32,68 @@ export default function SignupPage() {
       return;
     }
 
-    // Signup Form Data
-    const signupData = {
-      name,
-      email,
-      password,
-      confirmPassword,
-    };
+    try {
+      const { data: resData, error } = await signUp.email({
+        email,
+        password,
+        name,
+      });
 
-    // Console Log: Signup Data
-    console.log("Signup Form Data:", signupData);
+      if (error) {
+        toast.error(error.message || "সাইন আপ করা যায়নি!");
+        return;
+      }
 
-    // Signup Toast
-    toast.success("সাইন আপ বাটনে ক্লিক করা হয়েছে!");
-    const { data: resData, error } = await signUp.email({
-      email: email, // user email address
-      password: password, // user password -> min 8 characters by default
-      name: name, // user display name
-
-    },);
-    console.log(resData, error)
-    if (resData?.user.name) {
-      toast.success('Account Created succsfully, Login to Continue ')
-      router.push("/signin")
+      if (resData?.user) {
+        toast.success("Account Created Successfully!");
+        router.push("/signin");
+      }
+    } catch (error) {
+      console.error("Signup Error:", error);
+      toast.error("অ্যাকাউন্ট তৈরি করা যায়নি!");
     }
   };
 
-  // Google Button Click Function
+  // Google Signup Function
   const handleGoogleSignup = async () => {
-    const data = await signIn.social({
-      provider: "google",
-    });
-    console.log(data)
-    toast.info("Google দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
-    console.log("Google Sign Up Button Clicked");
+    try {
+      const { data, error } = await signIn.social({
+        provider: "google",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        console.error("Google Signup Error:", error);
+        toast.error(error.message || "Google দিয়ে সাইন আপ করা যায়নি!");
+        return;
+      }
+
+      console.log("Google Signup:", data);
+    } catch (error) {
+      console.error("Google Signup Error:", error);
+      toast.error("Google দিয়ে সাইন আপ করা যায়নি!");
+    }
   };
 
-  // GitHub Button Click Function
-  const handleGithubSignup = () => {
-    toast.info("GitHub দিয়ে চালিয়ে যান ক্লিক করা হয়েছে!");
-    console.log("GitHub Sign Up Button Clicked");
+  // GitHub Signup Function
+  const handleGithubSignup = async () => {
+    try {
+      const { data, error } = await signIn.social({
+        provider: "github",
+        callbackURL: "/",
+      });
+
+      if (error) {
+        console.error("GitHub Signup Error:", error);
+        toast.error(error.message || "GitHub দিয়ে সাইন আপ করা যায়নি!");
+        return;
+      }
+
+      console.log("GitHub Signup:", data);
+    } catch (error) {
+      console.error("GitHub Signup Error:", error);
+      toast.error("GitHub দিয়ে সাইন আপ করা যায়নি!");
+    }
   };
 
   return (
@@ -153,7 +177,7 @@ export default function SignupPage() {
             </div>
           </div>
 
-          {/* Confirm Password Input with Show / Hide */}
+          {/* Confirm Password Input */}
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1.5">
               পাসওয়ার্ড নিশ্চিত করুন
@@ -219,6 +243,7 @@ export default function SignupPage() {
               <span className="text-sm font-bold text-blue-500">
                 G
               </span>
+
               Google দিয়ে চালিয়ে যান
             </button>
 
@@ -231,13 +256,16 @@ export default function SignupPage() {
               <span className="text-sm font-bold">
                 ◉
               </span>
+
               GitHub দিয়ে চালিয়ে যান
             </button>
+
           </div>
 
           {/* Sign In Page Link */}
           <p className="text-center text-xs text-gray-600 pt-1">
             অ্যাকাউন্ট আছে?{" "}
+
             <Link
               href="/signin"
               className="text-[#078A43] font-medium"
@@ -245,6 +273,7 @@ export default function SignupPage() {
               সাইন ইন করুন
             </Link>
           </p>
+
         </form>
       </div>
 
@@ -255,6 +284,7 @@ export default function SignupPage() {
       >
         ← হোম পেজে ফিরে যান
       </Link>
+
     </div>
   );
 }
